@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technical Talks Event Schedule</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f7f6;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: #2c3e50;
+            color: #ffffff;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+        }
+
+        header p {
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        main {
+            flex: 1;
+            padding: 2rem 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .filters {
+            background-color: #ffffff;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .filters #category-search {
+            width: 100%;
+            max-width: 400px;
+            padding: 0.8rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            margin-bottom: 1rem;
+        }
+
+        .category-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .category-buttons button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            outline: none;
+        }
+
+        .category-buttons button:hover {
+            background-color: #2980b9;
+            transform: translateY(-1px);
+        }
+
+        .category-buttons button.active {
+            background-color: #2c3e50;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .schedule-section {
+            background-color: #ffffff;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .schedule-section h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-top: 0;
+            margin-bottom: 2rem;
+            font-size: 2rem;
+        }
+
+        .schedule-container {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .schedule-item {
+            background-color: #ecf0f1;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 5px solid #3498db;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .schedule-item.talk {
+            border-left-color: #3498db;
+        }
+
+        .schedule-item.lunch {
+            border-left-color: #e67e22;
+            background-color: #fcf1e7;
+            text-align: center;
+            font-weight: bold;
+            color: #e67e22;
+            font-size: 1.2rem;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .schedule-item.transition {
+            border-left-color: #95a5a6;
+            background-color: #f7f9f9;
+            text-align: center;
+            font-style: italic;
+            color: #7f8c8d;
+            padding: 0.8rem;
+            font-size: 0.9rem;
+        }
+
+        .schedule-item h3 {
+            margin-top: 0;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+            font-size: 1.5rem;
+        }
+
+        .schedule-item .time {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+
+        .schedule-item .speakers {
+            font-size: 1rem;
+            color: #555;
+            margin-bottom: 0.5rem;
+        }
+
+        .schedule-item .categories {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            margin-bottom: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .schedule-item .category-tag {
+            background-color: #bdc3c7;
+            color: #333;
+            padding: 0.3em 0.6em;
+            border-radius: 10px;
+            font-size: 0.75rem;
+        }
+
+        .schedule-item .description {
+            font-size: 0.95rem;
+            color: #666;
+            display: none; /* Hidden by default, shown on click */
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px dashed #cccccc;
+        }
+
+        .schedule-item .toggle-description {
+            background: none;
+            border: none;
+            color: #3498db;
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 0;
+            margin-top: 0.8rem;
+            text-align: left;
+            outline: none;
+        }
+
+        .schedule-item .toggle-description:hover {
+            text-decoration: underline;
+        }
+
+        .schedule-item.expanded .description {
+            display: block;
+        }
+
+        footer {
+            background-color: #2c3e50;
+            color: #ffffff;
+            text-align: center;
+            padding: 1rem;
+            font-size: 0.9rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+
+            main {
+                padding: 1rem;
+            }
+
+            .filters, .schedule-section {
+                padding: 1rem;
+            }
+
+            .schedule-item {
+                padding: 1rem;
+            }
+
+            .schedule-item h3 {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Technical Talks Day</h1>
+        <p>A full day of insightful technical discussions.</p>
+    </header>
+
+    <main>
+        <section class="filters">
+            <input type="text" id="category-search" placeholder="Search by category, title or speaker..." aria-label="Search talks by category, title or speaker">
+            <div id="category-buttons" class="category-buttons">
+                <!-- Category buttons will be dynamically generated here by JavaScript -->
+            </div>
+        </section>
+
+        <section class="schedule-section">
+            <h2>Event Schedule</h2>
+            <div id="schedule-container" class="schedule-container">
+                <!-- Schedule items will be dynamically generated here by JavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Technical Talks Event</p>
+    </footer>
+
+    <script>
+        // Talk Data
+        const initialTalks = [
+            {
+                id: 'talk1',
+                title: "The Future of AI in Software Development",
+                speakers: ["Dr. Ada Lovelace", "Dr. Alan Turing"],
+                category: ["AI", "Software Engineering"],
+                duration: 60,
+                description: "Explore how artificial intelligence is revolutionizing software development, from automated code generation to intelligent debugging. We'll cover current trends and future predictions."
+            },
+            {
+                id: 'talk2',
+                title: "WebAssembly Beyond the Browser",
+                speakers: ["Grace Hopper"],
+                category: ["Web Development", "Performance"],
+                duration: 60,
+                description: "Dive into the exciting world of WebAssembly (Wasm) and its applications outside the web browser, including server-side Wasm, edge computing, and desktop applications."
+            },
+            {
+                id: 'talk3',
+                title: "Mastering Cloud-Native Security",
+                speakers: ["Linus Torvalds"],
+                category: ["Cloud", "Security", "DevOps"],
+                duration: 60,
+                description: "A deep dive into securing cloud-native applications. Learn best practices for Kubernetes, microservices, and CI/CD pipelines to prevent vulnerabilities and attacks."
+            },
+            {
+                id: 'talk4',
+                title: "Demystifying Blockchain for Developers",
+                speakers: ["Satoshi Nakamoto"],
+                category: ["Blockchain", "Decentralization"],
+                duration: 60,
+                description: "Understand the core concepts of blockchain technology and how developers can leverage it to build secure, decentralized applications. No prior blockchain experience required."
+            },
+            {
+                id: 'talk5',
+                title: "Modern Front-end Architectures with Micro-Frontends",
+                speakers: ["Brendan Eich", "Håkon Wium Lie"],
+                category: ["Web Development", "Architecture", "Front-end"],
+                duration: 60,
+                description: "Discover how micro-frontends can help scale large front-end applications, improve team autonomy, and enable independent deployments. We'll discuss patterns and pitfalls."
+            },
+            {
+                id: 'talk6',
+                title: "Data Science for Engineers: Practical Applications",
+                speakers: ["Florence Nightingale"],
+                category: ["Data Science", "Machine Learning"],
+                duration: 60,
+                description: "A hands-on session on how software engineers can apply data science principles to improve their products. Topics include data analysis, feature engineering, and model deployment."
+            }
+        ];
+
+        // Schedule Generation Logic
+        function generateSchedule(talks, startTimeStr, talkDurationMinutes, transitionMinutes, lunchDurationMinutes, lunchBreakAfterTalkIndex) {
+            const schedule = [];
+            let currentTime = new Date(`2000-01-01T${startTimeStr}:00`); // Use a dummy date, only time matters
+
+            const formatTime = (date) => {
+                const hours = date.getHours();
+                const minutes = date.getMinutes();
+                const ampm = hours >= 12 ? 'PM' : 'AM';
+                const formattedHours = hours % 12 === 0 ? 12 : hours % 12;
+                const formattedMinutes = minutes < 10 ? '0' + minutes : minutes;
+                return `${formattedHours}:${formattedMinutes} ${ampm}`;
+            };
+
+            for (let i = 0; i < talks.length; i++) {
+                const talk = talks[i];
+
+                // Add talk
+                const talkStartTime = new Date(currentTime);
+                currentTime.setMinutes(currentTime.getMinutes() + talkDurationMinutes);
+                const talkEndTime = new Date(currentTime);
+
+                schedule.push({
+                    type: 'talk',
+                    ...talk,
+                    startTime: formatTime(talkStartTime),
+                    endTime: formatTime(talkEndTime)
+                });
+
+                // Check if lunch break should be inserted after this talk
+                if (i === lunchBreakAfterTalkIndex - 1) {
+                    // Add transition before lunch
+                    const transition1StartTime = new Date(currentTime);
+                    currentTime.setMinutes(currentTime.getMinutes() + transitionMinutes);
+                    const transition1EndTime = new Date(currentTime);
+                    schedule.push({
+                        type: 'transition',
+                        title: 'Transition',
+                        startTime: formatTime(transition1StartTime),
+                        endTime: formatTime(transition1EndTime)
+                    });
+
+                    const lunchStartTime = new Date(currentTime);
+                    currentTime.setMinutes(currentTime.getMinutes() + lunchDurationMinutes);
+                    const lunchEndTime = new Date(currentTime);
+                    schedule.push({
+                        type: 'lunch',
+                        title: 'Lunch Break',
+                        startTime: formatTime(lunchStartTime),
+                        endTime: formatTime(lunchEndTime)
+                    });
+                    
+                    // Add transition *after* lunch and before the next talk
+                    if (i < talks.length - 1) { // Only if there are more talks after lunch
+                         const transition2StartTime = new Date(currentTime);
+                         currentTime.setMinutes(currentTime.getMinutes() + transitionMinutes);
+                         const transition2EndTime = new Date(currentTime);
+                         schedule.push({
+                            type: 'transition',
+                            title: 'Transition',
+                            startTime: formatTime(transition2StartTime),
+                            endTime: formatTime(transition2EndTime)
+                        });
+                    }
+
+                } else if (i < talks.length - 1) { // Add transition between regular talks
+                    const transitionStartTime = new Date(currentTime);
+                    currentTime.setMinutes(currentTime.getMinutes() + transitionMinutes);
+                    const transitionEndTime = new Date(currentTime);
+                    schedule.push({
+                        type: 'transition',
+                        title: 'Transition',
+                        startTime: formatTime(transitionStartTime),
+                        endTime: formatTime(transitionEndTime)
+                    });
+                }
+            }
+            return schedule;
+        }
+
+        const eventStartTime = "10:00";
+        const talkDuration = 60; // minutes
+        const transitionDuration = 10; // minutes
+        const lunchDuration = 60; // minutes
+        const lunchAfterTalk = 3; // Lunch happens after the 3rd talk (1-based index)
+
+        // Main application logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const scheduleContainer = document.getElementById('schedule-container');
+            const categorySearchInput = document.getElementById('category-search');
+            const categoryButtonsContainer = document.getElementById('category-buttons');
+
+            let currentActiveCategory = 'all'; // To keep track of the selected category button
+
+            // Generate full schedule once
+            const fullSchedule = generateSchedule(initialTalks, eventStartTime, talkDuration, transitionDuration, lunchDuration, lunchAfterTalk);
+
+            // --- Rendering Functions ---
+            function renderSchedule(filteredTalks) {
+                scheduleContainer.innerHTML = ''; // Clear previous schedule
+
+                const currentTalksMap = new Map(filteredTalks.map(talk => [talk.id, talk]));
+
+                // Filter the full schedule to only show talks that match the filter, plus all breaks
+                const displaySchedule = fullSchedule.filter(item => {
+                    if (item.type === 'talk') {
+                        return currentTalksMap.has(item.id);
+                    }
+                    return true; // Always show breaks
+                });
+
+
+                displaySchedule.forEach(item => {
+                    const itemElement = document.createElement('div');
+                    itemElement.classList.add('schedule-item', item.type);
+
+                    const timeElement = document.createElement('div');
+                    timeElement.classList.add('time');
+                    timeElement.textContent = `${item.startTime} - ${item.endTime}`;
+                    itemElement.appendChild(timeElement);
+
+                    if (item.type === 'talk') {
+                        const titleElement = document.createElement('h3');
+                        titleElement.textContent = item.title;
+                        itemElement.appendChild(titleElement);
+
+                        const speakersElement = document.createElement('p');
+                        speakersElement.classList.add('speakers');
+                        speakersElement.textContent = `Speakers: ${item.speakers.join(' & ')}`;
+                        itemElement.appendChild(speakersElement);
+
+                        const categoriesElement = document.createElement('div');
+                        categoriesElement.classList.add('categories');
+                        item.category.forEach(cat => {
+                            const categoryTag = document.createElement('span');
+                            categoryTag.classList.add('category-tag');
+                            categoryTag.textContent = cat;
+                            categoriesElement.appendChild(categoryTag);
+                        });
+                        itemElement.appendChild(categoriesElement);
+
+                        const descriptionElement = document.createElement('p');
+                        descriptionElement.classList.add('description');
+                        descriptionElement.textContent = item.description;
+                        itemElement.appendChild(descriptionElement);
+
+                        const toggleButton = document.createElement('button');
+                        toggleButton.classList.add('toggle-description');
+                        toggleButton.textContent = 'Read More';
+                        toggleButton.addEventListener('click', () => {
+                            itemElement.classList.toggle('expanded');
+                            toggleButton.textContent = itemElement.classList.contains('expanded') ? 'Read Less' : 'Read More';
+                        });
+                        itemElement.appendChild(toggleButton);
+
+                    } else if (item.type === 'lunch' || item.type === 'transition') {
+                        const titleElement = document.createElement('h3');
+                        titleElement.textContent = item.title;
+                        itemElement.appendChild(titleElement);
+                    }
+                    scheduleContainer.appendChild(itemElement);
+                });
+            }
+
+            // --- Category Filtering & Search ---
+            function getUniqueCategories() {
+                const categories = new Set();
+                initialTalks.forEach(talk => {
+                    talk.category.forEach(cat => categories.add(cat));
+                });
+                return Array.from(categories).sort();
+            }
+
+            function createCategoryButtons() {
+                const uniqueCategories = ['All', ...getUniqueCategories()];
+                categoryButtonsContainer.innerHTML = '';
+
+                uniqueCategories.forEach(category => {
+                    const button = document.createElement('button');
+                    button.textContent = category;
+                    button.setAttribute('data-category', category.toLowerCase());
+                    if (category.toLowerCase() === currentActiveCategory) {
+                        button.classList.add('active');
+                    }
+                    button.addEventListener('click', () => {
+                        filterByCategory(category.toLowerCase());
+                        updateActiveButton(button);
+                    });
+                    categoryButtonsContainer.appendChild(button);
+                });
+            }
+
+            function updateActiveButton(clickedButton) {
+                const buttons = categoryButtonsContainer.querySelectorAll('button');
+                buttons.forEach(button => button.classList.remove('active'));
+                if (clickedButton) {
+                    clickedButton.classList.add('active');
+                    currentActiveCategory = clickedButton.getAttribute('data-category');
+                }
+            }
+
+            function filterByCategory(category) {
+                if (category === 'all') {
+                    renderSchedule(initialTalks);
+                } else {
+                    const filtered = initialTalks.filter(talk =>
+                        talk.category.some(cat => cat.toLowerCase().includes(category))
+                    );
+                    renderSchedule(filtered);
+                }
+            }
+
+            categorySearchInput.addEventListener('input', (event) => {
+                const searchTerm = event.target.value.toLowerCase();
+                const filtered = initialTalks.filter(talk =>
+                    talk.category.some(cat => cat.toLowerCase().includes(searchTerm)) ||
+                    talk.title.toLowerCase().includes(searchTerm) ||
+                    talk.speakers.some(speaker => speaker.toLowerCase().includes(searchTerm))
+                );
+                renderSchedule(filtered);
+                // Deactivate all category buttons when using the search input
+                updateActiveButton(null);
+                currentActiveCategory = ''; // Reset active category
+            });
+
+
+            // Initial render
+            createCategoryButtons();
+            filterByCategory(currentActiveCategory); // Render 'All' initially
+        });
+    </script>
+</body>
+</html>
